@@ -1,0 +1,193 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="preload" as="image" href="media/p13.webp"><link rel="preload" as="image" href="media/r1.webp"><title>서울에서 시드니까지 · Portfolio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1116;color:white;font:14px system-ui,sans-serif;overflow:hidden}video{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}button{cursor:pointer;background:#101c28c9;color:white;border:1px solid #ffffff5c;border-radius:40px;padding:12px 20px;font:inherit;backdrop-filter:blur(14px)}button:focus-visible,button:hover{background:white;color:#102032}#rail,nav{position:absolute;display:flex;align-items:center;gap:10px;bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}#work{position:absolute;inset:0;background:#acc0d4;overflow:hidden;touch-action:none}#sky{object-fit:cover;filter:saturate(.86)}#work:after{content:"";position:absolute;inset:0;background:linear-gradient(#13233555,transparent 29%,transparent 70%,#16273177);pointer-events:none}header{position:absolute;top:6%;left:6%;right:6%;display:flex;justify-content:space-between;letter-spacing:.18em;font-size:12px;z-index:3}#deck{position:absolute;inset:0;display:grid;place-items:center;perspective:1600px}.piece{grid-area:1/1;width:min(60vw,94vh);padding:1.1%;border:none;background:#f7f6f2;box-shadow:0 16px 70px #14243333;color:#14202c;border-radius:3px;text-align:left;transition:transform .45s,opacity .45s;transform:translateX(calc(var(--i)*106%)) rotateY(calc(var(--i)*-17deg)) scale(var(--s));opacity:var(--o);backdrop-filter:none}.piece img{width:100%;display:block}.caption{display:flex;align-items:center;justify-content:space-between;padding:2.1% 1% .5%;letter-spacing:.13em;font-size:clamp(10px,1vw,14px)}nav{z-index:3}dialog{width:min(94vw,135vh);border:0;background:#fff;padding:10px}dialog::backdrop{background:#07121ce6}dialog img{width:100%;display:block}dialog button{position:absolute;right:18px;top:18px}#bar{position:absolute;bottom:0;height:3px;background:#c0e0ff}#num{min-width:52px;text-align:center}#rail[hidden],#work[hidden]{display:none}@media(max-width:640px){.piece{width:81vw;padding:2%}button{padding:11px 13px}#rail,nav{gap:6px;bottom:9%}.caption{padding:4% 1% 2%}}
+body{background:#080b0d;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#view{position:absolute;inset:0;margin:auto;width:min(100vw,177.77778vh);height:min(100vh,56.25vw);overflow:hidden}
+#stop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#view:after{content:"";position:absolute;inset:75% 0 0;background:linear-gradient(transparent,#08101980);pointer-events:none}
+#bar{z-index:2;background:#f7f5ee;height:2px}
+#rail{inset:auto 0 0;transform:none;justify-content:space-between;padding:0 3.4vw max(3vh,env(safe-area-inset-bottom));background:none}
+#place{display:flex;align-items:center;gap:12px;font-weight:500;letter-spacing:.07em;text-shadow:0 1px 6px #111}
+#place small{font:11px ui-monospace,monospace;opacity:.86}
+#actions{display:flex;gap:8px;align-items:center}
+#rail button{background:rgba(13,18,22,.61);font-size:13px;line-height:18px;padding:10px 16px}
+#rail button:hover{background:#fff;color:#102032}
+#hint{position:absolute;bottom:max(3vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;color:#fff;text-shadow:0 1px 5px #111;font-size:13px;font-weight:500;transition:opacity .35s;min-height:40px}
+#wheel{display:inline-block;border:1.5px solid currentColor;width:13px;height:21px;border-radius:12px;text-align:center;box-shadow:0 0 8px #101c2833}
+#wheel:before{content:'';display:block;width:2px;height:6px;background:currentColor;margin:4px auto 0;border-radius:4px}
+#rail.moving #hint{opacity:0}
+@media(max-width:840px){#hint{bottom:calc(3vh + 44px)}#place{gap:5px;font-size:12px}#rail button{font-size:12px;padding:8px 11px}}
+@media(max-height:475px){#hint{bottom:2vh;font-size:11px}#rail{padding-bottom:2vh}#place small{display:none}}
+</style>
+<main id="view"><video id="film" muted playsinline preload="auto" src="media/journey.mp4"></video><canvas id="stop" width="1280" height="720" hidden></canvas><div id="bar"></div></main>
+<div id="rail"><div id="place"><small id="section">01</small><span id="town">안말초 앞</span></div><div id="hint"><i id="wheel"></i><span id="guide">스크롤로 출발</span></div><div id="actions"><button id="play">자동 이동</button><button id="jump">작품 보기</button></div></div>
+<section id="work" hidden><video id="sky" muted loop playsinline src="media/cloud.mp4"></video><header><strong>SELECTED SCENES</strong><span>SEOUL　/　SYDNEY</span></header><div id="deck"></div><nav><button id="left" aria-label="이전 작품">←</button><span id="num"></span><button id="right" aria-label="다음 작품">→</button><button id="go">비행 시작 ↓</button></nav></section>
+<dialog id="zoom"><img id="large" alt=""><button id="closeBtn">닫기 ×</button></dialog>
+<script>
+const $=s=>document.getElementById(s),f=$('film'),work=$('work'),sky=$('sky'),modal=$('zoom')
+const titles=['SEOUL','BONDI','SYDNEY'],src=["media/detail415.webp", "media/detail710.webp", "media/detail766.webp"];
+let idx=0,passed=false,start=0
+const cards=titles.map((name,i)=>{
+ let el=document.createElement('button');el.className='piece';el.innerHTML='<img alt="'+name+'" src="'+src[i]+'"><span class="caption"><b>0'+(i+1)+'　 '+name+'</b><span>확대 ↗</span></span>'
+ el.onclick=()=>{if(idx!==i)return select(i);$('large').src=src[i];$('large').alt=name;modal.showModal()}
+ $('deck').append(el);return el
+})
+function select(i){idx=(i+3)%3;$('num').textContent='0'+(idx+1)+' / 03';cards.forEach((c,j)=>{let n=(j-idx+4)%3-1;c.style.setProperty('--i',n);c.style.setProperty('--s',n?.82:1);c.style.setProperty('--o',n?.72:1);c.style.zIndex=n?1:2})}
+const roadData=["media/r1.webp", "media/r5.webp", "media/r9.webp", "media/r13.webp", "media/r17.webp", "media/r21.webp", "media/r25.webp", "media/r29.webp", "media/r33.webp", "media/r37.webp", "media/r41.webp", "media/r45.webp", "media/r49.webp", "media/r53.webp", "media/r57.webp", "media/r61.webp", "media/r65.webp", "media/r69.webp", "media/r73.webp", "media/r77.webp", "media/r81.webp", "media/r85.webp", "media/r89.webp", "media/r93.webp", "media/r97.webp", "media/r101.webp", "media/r105.webp", "media/r109.webp", "media/r113.webp", "media/r117.webp", "media/r121.webp", "media/r125.webp", "media/r129.webp", "media/r133.webp", "media/r137.webp", "media/r141.webp", "media/r145.webp", "media/r149.webp", "media/r153.webp", "media/r157.webp", "media/r161.webp", "media/r165.webp", "media/r169.webp", "media/r173.webp", "media/r177.webp", "media/r181.webp", "media/r185.webp", "media/r189.webp", "media/r193.webp", "media/r197.webp", "media/r201.webp", "media/r205.webp", "media/r209.webp", "media/r213.webp", "media/r217.webp", "media/r221.webp", "media/r225.webp", "media/r229.webp", "media/r233.webp", "media/r237.webp", "media/r241.webp", "media/r245.webp", "media/r249.webp", "media/r253.webp", "media/r257.webp", "media/r261.webp", "media/r265.webp", "media/r269.webp", "media/r273.webp", "media/r277.webp", "media/r281.webp", "media/r285.webp", "media/r289.webp", "media/r293.webp", "media/r297.webp", "media/r301.webp", "media/r305.webp", "media/r309.webp", "media/r313.webp", "media/r317.webp", "media/r321.webp", "media/r325.webp", "media/r329.webp", "media/r333.webp", "media/r337.webp", "media/r341.webp", "media/r345.webp", "media/r349.webp", "media/r353.webp", "media/r357.webp", "media/r361.webp", "media/r365.webp", "media/r369.webp", "media/r373.webp", "media/r377.webp", "media/r381.webp", "media/r385.webp", "media/r389.webp", "media/r393.webp", "media/r397.webp", "media/r401.webp", "media/r405.webp", "media/r409.webp", "media/r413.webp", "media/r417.webp", "media/r421.webp", "media/r425.webp", "media/r429.webp", "media/r433.webp", "media/r437.webp", "media/r441.webp", "media/r445.webp", "media/r449.webp", "media/r453.webp", "media/r457.webp", "media/r461.webp", "media/r465.webp", "media/r469.webp", "media/r473.webp", "media/r477.webp", "media/r481.webp", "media/r485.webp", "media/r489.webp", "media/r493.webp", "media/r497.webp", "media/r501.webp", "media/r505.webp", "media/r509.webp", "media/r513.webp", "media/r517.webp", "media/r521.webp", "media/r525.webp", "media/r529.webp", "media/r533.webp", "media/r537.webp", "media/r541.webp", "media/r545.webp", "media/r549.webp"],poseData=["media/p1.webp", "media/p2.webp", "media/p3.webp", "media/p4.webp", "media/p5.webp", "media/p6.webp", "media/p7.webp", "media/p8.webp", "media/p9.webp", "media/p10.webp", "media/p11.webp", "media/p12.webp", "media/p13.webp", "media/p14.webp", "media/p15.webp", "media/p16.webp", "media/p17.webp", "media/p18.webp", "media/p19.webp", "media/p20.webp", "media/p21.webp", "media/p22.webp", "media/p23.webp", "media/p24.webp", "media/p25.webp", "media/p26.webp", "media/p27.webp", "media/p28.webp", "media/p29.webp", "media/p30.webp", "media/p31.webp", "media/p32.webp", "media/p33.webp", "media/p34.webp", "media/p35.webp", "media/p36.webp", "media/p37.webp", "media/p38.webp", "media/p39.webp", "media/p40.webp", "media/p41.webp", "media/p42.webp", "media/p43.webp", "media/p44.webp", "media/p45.webp", "media/p46.webp", "media/p47.webp", "media/p48.webp", "media/p49.webp", "media/p50.webp", "media/p51.webp", "media/p52.webp", "media/p53.webp", "media/p54.webp", "media/p55.webp", "media/p56.webp", "media/p57.webp", "media/p58.webp", "media/p59.webp", "media/p60.webp", "media/p61.webp", "media/p62.webp", "media/p63.webp", "media/p64.webp", "media/p65.webp", "media/p66.webp", "media/p67.webp", "media/p68.webp", "media/p69.webp", "media/p70.webp", "media/p71.webp", "media/p72.webp", "media/p73.webp", "media/p74.webp", "media/p75.webp", "media/p76.webp", "media/p77.webp", "media/p78.webp"],lightData=[0.025, 0.02, 0.044, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.028, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.061, 0.193, 0.285, 0.412, 0.532, 0.607, 0.606, 0.619, 0.606, 0.638, 0.654, 0.645, 0.626, 0.634, 0.631, 0.642, 0.662, 0.671, 0.605, 0.61, 0.607, 0.61, 0.637, 0.606, 0.589, 0.616, 0.603, 0.613, 0.645, 0.633, 0.614, 0.603, 0.61, 0.612, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.606, 0.617, 0.63, 0.597, 0.601, 0.604, 0.595, 0.614, 0.611, 0.578, 0.598, 0.588, 0.603, 0.61, 0.375, 0.16, 0.479, 0.618, 0.658, 0.691];
+const surface=$('stop'),ctx=surface.getContext('2d'),rail=$('rail')
+const gate=432,deckAt=476,flight=551,last=856
+let frame=0,goal=0,pose=12,mode='ride',held=false,pressed=false,lastInput=-1000,stamp=0,waitUntil=0,slide=0,slideX=0
+const labels=[[0,'안말초 앞'],[84,'강남역'],[156,'한남대교'],[228,'서울시청'],[300,'광화문광장'],[432,'광화문'],[551,'본다이 비치'],[608,'보타니컬 가든'],[633,'오페라하우스'],[660,'하버브리지'],[715,'글리브'],[774,'작업실']]
+const poses=[],plates=[]
+function asset(list,i,uri){
+ if(!list[i]){let im=new Image();im.decoding='async';im.src=uri;list[i]=im}
+ return list[i]
+}
+function prep(n){
+ if(n>=gate)return
+ const j=Math.floor(n/72),local=n+24*j
+ asset(plates,local/4,roadData[local/4])
+ if(j&&n%72<24)asset(plates,local/4-6,roadData[local/4-6])
+ const base=n%24/4*13
+ for(let i=12;i>=0;i--)asset(poses,base+i,poseData[base+i])
+}
+function ready(im){return im&&im.complete&&im.naturalWidth}
+let paintKey=''
+function paint(n,q){
+ const j=Math.floor(n/72),k=n+24*j,a=j?Math.min(1,n%72/24):1
+ const main=plates[k/4],prev=plates[k/4-6],rider=poses[n%24/4*13+q]
+ if(!ready(main)||a<1&&!ready(prev)||!ready(rider))return false
+ let id=n+'/'+q
+ if(id!==paintKey){
+  function street(img,t){
+   let top=10+5.85*Math.sin(.039*(t+1))
+   ctx.drawImage(img,6,Math.round(top)*.6,756,420,0,0,1280,720)
+  }
+  ctx.filter='none';ctx.globalAlpha=1
+  if(a<1){street(prev,k-24);ctx.globalAlpha=a}
+  street(main,k);ctx.globalAlpha=1
+  const light=lightData[n/4]??1
+  ctx.filter='brightness('+(.695+.305*light)+') contrast('+(1.68-.68*light)+')'
+  ctx.drawImage(rider,250,274,780,458)
+  ctx.filter='none';paintKey=id
+ }
+ surface.hidden=false;return true
+}
+function hud(){
+ const n=Math.floor(frame),p=labels.findLastIndex(x=>x[0]<=n)
+ $('bar').style.width=(Math.min(frame,last)/last*100)+'%'
+ $('section').textContent=String(p+1).padStart(2,'0')
+ $('town').textContent=labels[p][1]
+ rail.classList.toggle('moving',held||pressed||mode==='portal'||goal>frame+.1||mode==='end')
+ $('play').textContent=mode==='end'?'다시 시작':held?'자동 이동 끄기':'자동 이동'
+ $('guide').textContent=mode==='ride'?'스크롤로 출발':'스크롤로 전진'
+}
+function gallery(){
+ f.pause();surface.hidden=true;held=false;pressed=false;mode='deck';work.hidden=false;rail.hidden=true
+ waitUntil=performance.now()+600;select(idx);sky.play().catch(()=>{});$('right').focus({preventScroll:true})
+}
+function travel(){
+ if(modal.open||mode!=='deck')return
+ sky.pause();work.hidden=true;rail.hidden=false;mode='fly';passed=true;frame=flight;goal=flight+22
+ f.currentTime=flight/24;lastInput=performance.now();hud()
+}
+function restart(){
+ velocity=0;f.pause();f.currentTime=0;frame=goal=0;pose=12;held=false;pressed=false;mode='ride';passed=false;prep(0);paint(0,12);hud()
+}
+function toggle(){
+ if(mode==='end'){restart();return}
+ held=!held;goal=frame;hud()
+}
+function push(d){
+ if(d<=0||mode==='deck'||modal.open||mode==='end'||mode==='portal')return
+ held=false;lastInput=performance.now()
+ goal=Math.min(last,frame+10,Math.max(frame,goal)+Math.min(d,220)*.059)
+}
+$('left').onclick=()=>select(idx-1);$('right').onclick=()=>select(idx+1)
+$('jump').onclick=gallery;$('go').onclick=travel;$('closeBtn').onclick=()=>modal.close()
+$('play').onclick=toggle
+window.addEventListener('wheel',e=>{
+ if(e.ctrlKey||modal.open)return
+ e.preventDefault()
+ let d=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?360:1)
+ if(mode==='deck'){
+  if(performance.now()<waitUntil)return
+  if(d>9&&Math.abs(d)>Math.abs(e.deltaX))travel()
+  else if(Math.abs(e.deltaX)>14){select(idx+Math.sign(e.deltaX));waitUntil=performance.now()+380}
+ }else push(d)
+},{passive:false})
+window.addEventListener('touchstart',e=>{slide=e.touches[0].clientY;slideX=e.touches[0].clientX;start=slide},{passive:true})
+window.addEventListener('touchmove',e=>{let y=e.touches[0].clientY;if(mode!=='deck')push((slide-y)*2);slide=y},{passive:true})
+work.ontouchend=e=>{let dx=e.changedTouches[0].clientX-slideX,dy=e.changedTouches[0].clientY-start;if(dy< -60&&-dy>Math.abs(dx))travel();else if(Math.abs(dx)>55)select(idx-Math.sign(dx))}
+document.onkeydown=e=>{
+ if(modal.open)return
+ if(mode==='deck'){
+  if(e.key==='ArrowLeft')select(idx-1)
+  if(e.key==='ArrowRight')select(idx+1)
+  if(e.key==='ArrowDown'||e.key==='Escape')travel()
+ }else if(e.key==='ArrowDown'||e.code==='Space'&&e.target.tagName!=='BUTTON'){
+  e.preventDefault();held=false;pressed=true
+ }else if(e.key==='Home')restart()
+}
+document.onkeyup=e=>{if(e.key==='ArrowDown'||e.code==='Space')pressed=false}
+window.onblur=()=>{pressed=false;held=false;f.pause()}
+let lastPrep=-1,velocity=0
+function settle(q){
+ const t=Math.max(0,Math.min(1,q/12))
+ return Math.round(12*t*t*(3-2*t))
+}
+function cruise(n){
+ if(n<gate)return 1
+ if(n<deckAt)return .81
+ if(n<604)return .73
+ if(n<628)return .54
+ if(n<701)return .87
+ if(n<750)return .68
+ return .83
+}
+function tick(now){
+ requestAnimationFrame(tick)
+ const dt=Math.min(.05,(now-stamp)/1000);stamp=now
+ if(mode==='deck'||mode==='end'||document.hidden)return
+ const auto=held||pressed||mode==='portal'
+ const dest=auto?last:mode==='ride'?Math.min(gate,Math.ceil(Math.max(frame,goal)/4)*4):Math.min(last,Math.max(frame,goal))
+ if(auto)goal=frame
+
+ const remain=dest-frame
+ if(mode==='ride'){
+  let next=Math.min(gate,Math.ceil(frame/4)*4)
+  if(next!==lastPrep){lastPrep=next;for(let i=0;i<=12;i+=4)prep(next+i)}
+  if(pose>0&&remain>0){
+   pose=Math.max(0,pose-dt*25)
+   if(pose>0){paint(Math.round(frame),settle(pose));hud();return}
+  }
+ }
+ if(remain>0){
+  const limit=cruise(frame)
+  const target=auto?limit:Math.min(limit*1.17,Math.sqrt(.141*remain)+.11)
+  velocity+=(target-velocity)*(1-Math.exp(-dt*(target>velocity?5.7:11)))
+  let speed=Math.max(.28,velocity)
+  if(f.readyState>=2&&!f.seeking){
+   surface.hidden=true
+   if(Math.abs(f.playbackRate-speed)>.05)f.playbackRate=speed
+   if(f.paused)f.play().catch(()=>{})
+   frame=Math.min(dest,Math.max(frame,f.currentTime*24));if(auto)goal=frame
+   if(mode==='ride'&&frame>=gate-.01){mode='portal';held=false;pressed=false;goal=deckAt}
+   if(mode==='portal'&&frame>=deckAt){gallery();return}
+   if(frame>=last-.1||f.ended){mode='end';held=false;f.pause()}
+  }
+ }
+ if(!auto&&dest<=frame&&mode!=='portal'){
+  velocity=0;f.pause();frame=dest
+  if(Math.abs(f.currentTime*24-frame)>.08&&!f.seeking)f.currentTime=frame/24
+  if(mode==='ride'){
+   goal=frame
+   if(now-lastInput>150){
+    prep(frame);pose=Math.min(12,pose+dt*20);paint(frame,settle(pose))
+   }
+  }
+ }
+ hud()
+}
+prep(0);requestAnimationFrame(tick)
+</script></html>
