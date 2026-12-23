@@ -71,6 +71,9 @@ function paint(n,q){
   ctx.drawImage(rider,250,274,780,458)
   ctx.filter='none';paintKey=id
  }
+ // Blend the matching crank phase while the foot is still on the pedal.
+ const mix=Math.min(1,pose/3.2)
+ surface.style.opacity=String(mix*mix*(3-2*mix))
  surface.hidden=false;return true
 }
 function hud(){
@@ -100,8 +103,8 @@ function toggle(){
 }
 function push(d){
  if(d<=0||mode==='deck'||modal.open||mode==='end'||mode==='portal')return
- held=false;lastInput=performance.now()
- goal=Math.min(last,frame+10,Math.max(frame,goal)+Math.min(d,220)*.059)
+ held=false;lastInput=performance.now();lastPrep=-1
+ goal=Math.min(last,frame+(pose>0?18:12),Math.max(frame,goal)+Math.min(d,220)*.059)
 }
 $('left').onclick=()=>select(idx-1);$('right').onclick=()=>select(idx+1)
 $('jump').onclick=gallery;$('go').onclick=travel;$('closeBtn').onclick=()=>modal.close()
@@ -156,15 +159,19 @@ function tick(now){
  const remain=dest-frame
  if(mode==='ride'){
   let next=Math.min(gate,Math.ceil(frame/4)*4)
-  if(next!==lastPrep){lastPrep=next;for(let i=0;i<=12;i+=4)prep(next+i)}
+  if(next!==lastPrep){
+   lastPrep=next
+   prep(next)
+   if(remain>0)for(let i=4;i<=16;i+=4)prep(next+i)
+  }
   if(pose>0&&remain>0){
-   pose=Math.max(0,pose-dt*25)
+   pose=Math.max(0,pose-dt*32)
    if(pose>0){paint(Math.round(frame),settle(pose));hud();return}
   }
  }
  if(remain>0){
   const limit=cruise(frame)
-  const target=auto?limit:Math.min(limit*1.17,Math.sqrt(.141*remain)+.11)
+  const target=auto?limit:Math.min(limit*1.17,Math.sqrt(.108*remain)+.08)
   velocity+=(target-velocity)*(1-Math.exp(-dt*(target>velocity?5.7:11)))
   let speed=Math.max(.28,velocity)
   if(f.readyState>=2&&!f.seeking){
@@ -182,7 +189,7 @@ function tick(now){
   if(Math.abs(f.currentTime*24-frame)>.08&&!f.seeking)f.currentTime=frame/24
   if(mode==='ride'){
    goal=frame
-   if(now-lastInput>150){
+   if(now-lastInput>150&&!f.seeking){
     prep(frame);pose=Math.min(12,pose+dt*20);paint(frame,settle(pose))
    }
   }
