@@ -104,7 +104,7 @@ function toggle(){
 function push(d){
  if(d<=0||mode==='deck'||modal.open||mode==='end'||mode==='portal')return
  held=false;lastInput=performance.now();lastPrep=-1
- goal=Math.min(last,frame+(pose>0?18:12),Math.max(frame,goal)+Math.min(d,220)*.059)
+ goal=Math.min(last,frame+(mode==="ride"?32:42),Math.max(frame,goal)+Math.min(d,180)*(mode==="ride"?.225:.29))
 }
 $('left').onclick=()=>select(idx-1);$('right').onclick=()=>select(idx+1)
 $('jump').onclick=gallery;$('go').onclick=travel;$('closeBtn').onclick=()=>modal.close()
@@ -140,7 +140,7 @@ function settle(q){
  return Math.round(12*t*t*(3-2*t))
 }
 function cruise(n){
- if(n<gate)return 1
+ if(n<gate)return 1.32
  if(n<deckAt)return .81
  if(n<604)return .73
  if(n<628)return .54
@@ -162,18 +162,19 @@ function tick(now){
   if(next!==lastPrep){
    lastPrep=next
    prep(next)
-   if(remain>0)for(let i=4;i<=16;i+=4)prep(next+i)
+   if(remain>0)for(let i=4;i<=24;i+=4)prep(next+i)
   }
   if(pose>0&&remain>0){
-   pose=Math.max(0,pose-dt*32)
+   pose=Math.max(0,pose-dt*48)
    if(pose>0){paint(Math.round(frame),settle(pose));hud();return}
   }
  }
  if(remain>0){
   const limit=cruise(frame)
-  const target=auto?limit:Math.min(limit*1.17,Math.sqrt(.108*remain)+.08)
-  velocity+=(target-velocity)*(1-Math.exp(-dt*(target>velocity?5.7:11)))
-  let speed=Math.max(.28,velocity)
+  const top=mode==="ride"?2.12:2.8
+  const target=auto?limit:Math.min(top,Math.sqrt(.40*remain)+.21)
+  velocity+=(target-velocity)*(1-Math.exp(-dt*(target>velocity?16:19)))
+  let speed=Math.max(.50,velocity)
   if(f.readyState>=2&&!f.seeking){
    surface.hidden=true
    if(Math.abs(f.playbackRate-speed)>.05)f.playbackRate=speed
@@ -189,8 +190,8 @@ function tick(now){
   if(Math.abs(f.currentTime*24-frame)>.08&&!f.seeking)f.currentTime=frame/24
   if(mode==='ride'){
    goal=frame
-   if(now-lastInput>150&&!f.seeking){
-    prep(frame);pose=Math.min(12,pose+dt*20);paint(frame,settle(pose))
+   if(now-lastInput>105&&!f.seeking){
+    prep(frame);pose=Math.min(12,pose+dt*25);paint(frame,settle(pose))
    }
   }
  }
